@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="RoboMOPD consolidates task-specialized robot policies into a shared flow-based VLA under a fixed interaction budget through rollout allocation and rollout reuse.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RoboMOPD: Interaction-Efficient Multi-Teacher On-Policy Distillation for Flow-Based Vision-Language-Action Models">
+  <meta property="og:description" content="Method, learning curves, and matched examples on RoboTwin 2.0 and LIBERO.">
+  <title>RoboMOPD: Interaction-Efficient Multi-Teacher On-Policy Distillation for Flow-Based Vision-Language-Action Models</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="release.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#overview">Skip to paper</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="28" height="28">RoboMOPD</a>
+      <nav aria-label="Page sections"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#examples">Examples</a><a href="#citation">BibTeX</a></nav>
+    </div>
+  </header>
+
+  <main id="overview">
+    <section class="container hero" aria-labelledby="paper-title">
+      <h1 id="paper-title"><span class="project-name">RoboMOPD</span><span class="sr-only">: </span><span class="paper-title"><span class="keep">Interaction-Efficient</span> <span class="keep">Multi-Teacher</span> <span class="keep">On-Policy</span> Distillation for <span class="keep">Flow-Based</span> <span class="keep">Vision-Language-Action</span> Models</span></h1>
+      <p class="tagline">Reuse robot observations and allocate new rollouts to tasks where the student trails its specialist.</p>
+      <p class="authors" aria-label="Authors in publication order">
+        <span>Xinyu Zhou<sup>1</sup></span> <span>Jie Peng<sup>2</sup></span> <span>Yifan Li<sup>1</sup></span> <span>Bo Yan<sup>3</sup></span>
+        <span>Song Wang<sup>3</sup></span> <span>Yu Kong<sup>1</sup></span> <span>Xiaobo Tan<sup>1</sup></span> <span>Tianlong Chen<sup>4</sup></span>
+      </p>
+      <ol class="affiliations" aria-label="Author affiliations">
+        <li><sup>1</sup> <a href="https://msu.edu/">Michigan State University</a></li>
+        <li><sup>2</sup> <a href="https://fo.ci/">Foci Labs</a></li>
+        <li><sup>3</sup> <a href="https://www.ucf.edu/">University of Central Florida</a></li>
+        <li><sup>4</sup> <a href="https://www.unc.edu/">University of North Carolina at Chapel Hill</a></li>
+      </ol>
+      <nav class="resources" id="resources" aria-label="Paper resources">
+        <a href="assets/figures/framework.pdf">Method figure <span class="filetype">PDF</span></a>
+        <a href="#results">Results</a>
+        <a href="#citation">BibTeX</a>
+      </nav>
+      <figure class="teaser">
+        <picture>
+          <source media="(max-width: 620px)" srcset="assets/figures/setup.webp" width="903" height="1000">
+          <img src="assets/figures/framework.webp" width="2064" height="1015" alt="Task-routed specialists supervise one shared student that acts across manipulation tasks." fetchpriority="high">
+        </picture>
+        <figcaption><span class="wide-caption"><strong>Training loop.</strong> The student acts in the environment. At a sampled point along its action flow, the specialist for the current task provides the supervision.</span><span class="compact-caption"><strong>Problem setup.</strong> Each task group has a specialist. One shared student learns across the groups under a fixed robot rollout budget.</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="section container" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <div class="reading abstract-text"><p>Task-specific post-training yields specialized vision-language-action (VLA) models with capabilities fragmented across checkpoints. We formulate consolidating them into one shared policy as multi-teacher on-policy distillation (MOPD) under a tight, shared environment interaction budget, addressing closed-loop state mismatch while targeting average success and worst-case specialist shortfalls. Costly closed-loop rollouts limit trajectories per round, while uneven task progress leaves lagging groups behind under uniform budgets.</p>
+        <p>We propose RoboMOPD, an interaction-efficient framework for flow-based VLAs that pairs task-routed analytic-KL flow distillation with two mechanisms. Exploiting decoupled environment interaction and conditional flow generation, <em>rollout reuse</em> performs multiple student updates per round on retained observations while refreshing flow states and teacher targets. <em>Rollout allocation</em> calibrates progress against each specialist, redirecting rollout quotas and matching training queries toward lagging groups at a fixed budget. On RoboTwin 2.0 (π<sub>0.5</sub> SFT) and LIBERO (GR00T RL) specialists at matched trajectory budgets, RoboMOPD improves interval-averaged success over standard MOPD by 15.8 and 6.2 percentage points, respectively, while achieving a roughly 40% relative reduction in the average maximum specialist gap, with component analyses isolating each mechanism&#x27;s role.</p></div>
+    </section>
+
+    <section class="section container" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">Method</h2>
+      <div class="reading">
+        <p>Each training query contains a robot observation, a flow state sampled by the student, and its flow time. The student and the frozen specialist for that task predict an action velocity at the same point. The analytic KL between their auxiliary local transitions gives the per-element loss</p>
+        <div class="equation" role="math" aria-label="Loss for task group i equals w of tau times the mean squared error between student and specialist velocity."><span aria-hidden="true"><var>ℓ</var><sub>i</sub> = <var>w</var>(<var>τ</var>) <span class="operator">MSE</span>(<var>v</var><sub>θ</sub>, <var>v</var><sub>φ<sub>i</sub></sub>).</span></div>
+        <p class="equation-note">The transition schedule fixes the weight <var>w</var>(<var>τ</var>) at each flow time. Two choices govern how the student spends a round of interaction.</p>
+      </div>
+      <div class="mechanisms">
+        <article><h3>Rollout allocation</h3><p>Groups where the student trails its specialist receive more trajectories in the next round. Their share of training queries follows their share of collected trajectories.</p>
+          <img src="assets/figures/mechanism-allocation.webp" alt="Larger specialist gaps receive a larger share of a fixed rollout budget and a corresponding share of training queries." width="1129" height="502" loading="lazy">
+        </article>
+        <article><h3>Rollout reuse</h3><p>One collection round can support several updates. Each additional update keeps the robot observations, samples fresh flow states under the updated student, and queries the specialists again.</p>
+          <img src="assets/figures/mechanism-reuse.webp" alt="After each update the student regenerates flow queries on the same pool of robot observations." width="1129" height="782" loading="lazy">
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <p class="reading">We distill four task-specific π<sub>0.5</sub> SFT specialists on RoboTwin 2.0 and four suite-specific GR00T N1.5 PPO specialists on LIBERO. Within each benchmark, both methods collect the same number of student trajectories per round. Standard MOPD samples uniformly and updates once. RoboMOPD uses rollout allocation and updates twice.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>RoboMOPD compared with standard MOPD over the indicated rollout rounds</caption>
+          <thead><tr><th scope="col">Benchmark</th><th scope="col">Rounds</th><th scope="col">Average success <span>Δ pp ↑</span></th><th scope="col">Maximum gap <span>Δ pp ↓</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">RoboTwin 2.0</th><td>15–40</td><td class="gain">+15.80</td><td class="gain">−26.50</td></tr>
+            <tr><th scope="row">LIBERO</th><td>20–80</td><td class="gain">+6.17</td><td class="gain">−14.00</td></tr>
+          </tbody>
+        </table>
+        <p class="table-note">Changes are in percentage points (pp), averaged over the interval. The maximum gap is the largest positive difference between a specialist’s success rate and the student’s across task groups.</p>
+      </div>
+      <div class="legend" aria-label="Learning curve legend"><span><i class="base-line"></i>Standard MOPD</span><span><i class="ours-line"></i>RoboMOPD</span></div>
+      <div class="plots">
+        <article><header><h3>RoboTwin 2.0</h3><p>32 trajectories per round</p></header>
+          <img src="assets/figures/robotwin-success.png" width="858" height="478" alt="Average RoboTwin task success with RoboMOPD and standard MOPD over rounds 0 to 40. Higher is better." loading="lazy">
+          <img src="assets/figures/robotwin-gap.png" width="858" height="478" alt="Maximum specialist–student success gap on RoboTwin over the same rounds. Lower is better." loading="lazy">
+        </article>
+        <article><header><h3>LIBERO</h3><p>64 trajectories per round</p></header>
+          <img src="assets/figures/libero-success.png" width="858" height="478" alt="Average LIBERO suite success with RoboMOPD and standard MOPD over rounds 0 to 80. Higher is better." loading="lazy">
+          <img src="assets/figures/libero-gap.png" width="858" height="478" alt="Maximum specialist–student success gap on LIBERO over the same rounds. Lower is better." loading="lazy">
+        </article>
+      </div>
+      <p class="plot-note">Lines show means across two training seeds. Bands show one sample standard deviation. Independent evaluations use 100 episodes per task on RoboTwin and 20 on LIBERO. <a href="assets/learning-curves.csv" download>Download curve data (CSV)</a></p>
+      <p class="reading interpretation">With allocation held fixed, a second update per round improves average success on both benchmarks. With reuse held fixed, allocation most clearly narrows the largest specialist shortfall on RoboTwin. On LIBERO the gap benefit is smaller and comes with a modest decrease in average success.</p>
+    </section>
+
+    <section class="section container" id="examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Qualitative examples</h2>
+      <p class="reading">Each row compares three policies given the same instruction and initial scene. The images show the end of each policy’s own episode.</p>
+      <article class="case"><h3>RoboTwin 2.0</h3><p class="instruction">Pour the small bin into the large bin.</p><div class="case-grid">
+        <figure><img src="assets/cases/robotwin-initial.webp" width="672" height="504" loading="lazy" alt="The contents lie on the table beside the receiving bin."><figcaption><strong>Initial student</strong><span>Timeout · Step 600</span></figcaption></figure>
+        <figure><img src="assets/cases/robotwin-specialist.webp" width="672" height="504" loading="lazy" alt="The contents are inside the receiving bin."><figcaption><strong>Specialist</strong><span>Success · Step 143</span></figcaption></figure>
+        <figure><img src="assets/cases/robotwin-student.webp" width="672" height="504" loading="lazy" alt="The shared student has emptied the small bin inside the larger one."><figcaption><strong>RoboMOPD</strong><span>Success · Step 134</span></figcaption></figure>
+        </div><p class="case-note">The corners mark where the contents land. The initial student spills them on the table. The specialist and RoboMOPD empty the small bin into the larger one.</p></article>
+      <article class="case"><h3>LIBERO Object</h3><p class="instruction">Place the tomato sauce in the basket.</p><div class="case-grid">
+        <figure><img src="assets/cases/libero-initial.webp" width="184" height="184" loading="lazy" alt="The tomato sauce remains on the table beside the basket."><figcaption><strong>Initial student</strong><span>Timeout · Step 240</span></figcaption></figure>
+        <figure><img src="assets/cases/libero-specialist.webp" width="184" height="184" loading="lazy" alt="The specialist has placed the can inside the basket."><figcaption><strong>Specialist</strong><span>Success · Step 61</span></figcaption></figure>
+        <figure><img src="assets/cases/libero-student.webp" width="184" height="184" loading="lazy" alt="The distilled student has placed the can inside the basket."><figcaption><strong>RoboMOPD</strong><span>Success · Step 61</span></figcaption></figure>
+        </div><p class="case-note">The initial student leaves the can on the table. Both the specialist and the distilled student carry it into the basket.</p></article>
+      <p class="recording-links">Original LIBERO recordings <a href="assets/rollouts/sauce-initial.mp4">Initial student</a><a href="assets/rollouts/sauce-specialist.mp4">Specialist</a><a href="assets/rollouts/sauce-student.mp4">RoboMOPD</a></p>
+    </section>
+
+    <section class="section container" id="citation" aria-labelledby="citation-title">
+      <h2 id="citation-title">BibTeX</h2>
+      <div class="bib-panel reading">
+        <div class="bib-tools"><a href="assets/robomopd.bib" download>Download .bib</a><button id="copy-citation" type="button" hidden>Copy</button></div>
+        <pre><code id="bib-entry">@misc{zhou_robomopd,
+  title = {{RoboMOPD}: Interaction-Efficient Multi-Teacher On-Policy
+           Distillation for Flow-Based Vision-Language-Action Models},
+  author = {Zhou, Xinyu and Peng, Jie and Li, Yifan and Yan, Bo and
+            Wang, Song and Kong, Yu and Tan, Xiaobo and Chen, Tianlong}
+}</code></pre>
+        <span id="copy-status" class="sr-only" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+  <footer class="container footer"><span>RoboMOPD</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
