@@ -1,20 +1,5 @@
 "use strict";
 
-// All research content is present in the HTML. These controls are optional.
-const resources = document.getElementById("resources");
-const firstResource = resources.firstElementChild;
-for (const [key, label] of [["paper", "Paper"], ["code", "Code"]]) {
-  const value = window.RoboMOPDRelease?.[key];
-  if (!value) continue;
-  let target;
-  try { target = new URL(value); } catch { continue; }
-  if (target.protocol !== "https:") continue;
-  const link = document.createElement("a");
-  link.textContent = label;
-  link.href = target.href;
-  resources.insertBefore(link, firstResource);
-}
-
 const copy = document.getElementById("copy-citation");
 const status = document.getElementById("copy-status");
 copy.hidden = false;

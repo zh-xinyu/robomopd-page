@@ -1,6 +1,6 @@
 # RoboMOPD project page
 
-This directory is a complete static GitHub Pages site. The paper, method diagrams, learning curves and example frames are presented as static HTML with self-hosted Inter. All local paths are relative. Opening the page requires no build or package installation. JavaScript only enables citation copying and the optional public paper and code links.
+This directory is a complete static GitHub Pages site. The paper link, method diagrams, learning curves and example frames are presented as static HTML with self-hosted Inter. All local paths are relative. Opening the page requires no build or package installation. JavaScript enables citation copying.
 
 ## Preview
 
@@ -18,7 +18,7 @@ If starting from the release ZIP, extract it and make the first commit. The prep
 
 ~~~bash
 git init -b main
-git add .nojekyll README.md index.html styles.css page.js release.js assets/
+git add .nojekyll README.md index.html styles.css page.js assets/
 git commit -s -m "feat: add RoboMOPD project page"
 ~~~
 
@@ -33,15 +33,15 @@ In the GitHub repository, open **Settings → Pages**. Under **Build and deploym
 
 To update the live page, edit this checkout and push a new commit to `main`. GitHub redeploys at the same address. You can check each deployment in the repository's **Actions** tab.
 
-## Add the public paper and code
+## Paper and code links
 
-Set `paper` in `release.js` to the public arXiv abstract URL when the preprint is available. Set `code` to the training-code repository when it is public. The page shows each link independently once a valid HTTPS address is present. Update the citation in `assets/robomopd.bib` and its displayed copy in `index.html` with the official year and arXiv identifier at release.
-
-For the signed public manuscript, place the final project URL below the author affiliations on page one. Its **Code** button can later point readers to the released implementation.
+The **Paper** and **Code** links are in the resource navigation in `index.html`.
+When updating the citation, keep its displayed copy in `index.html` in sync
+with the downloadable `assets/robomopd.bib`.
 
 ## Research assets
 
-- The desktop overview reproduces the paper’s framework figure with its two print-only cross-references omitted. The narrow-screen layout uses the paper’s portrait problem-setup figure so labels stay readable. The **Method figure PDF** link opens the complete training diagram at either size.
+- The desktop overview reproduces the paper’s framework figure with its two print-only cross-references omitted. The narrow-screen layout uses the paper’s portrait problem-setup figure so labels stay readable. The **Method figure** link opens the complete training diagram as a PDF.
 - The Method section includes the analytic KL loss and the paper’s allocation and reuse panels. The current abstract follows the manuscript.
 - The results table compares interval averages on RoboTwin (rounds 15–40) and LIBERO (rounds 20–80). The curves cover rounds 0–40 and 0–80. Both metrics use two training seeds. The downloadable CSV contains all plotted means and sample standard deviations.
 - The qualitative examples contain terminal stills from three matched policies per benchmark. The RoboTwin episode uses the paper’s terminal camera crop and corner annotations. The LIBERO task uses the same terminal crop for all policies. Links below the stills open the original silent recordings.
